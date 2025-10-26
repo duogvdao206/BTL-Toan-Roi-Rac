@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ứng dụng Dijkstra - Tìm đường đi ngắn nhất</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Theme màu đen đỏ */
+        :root {
+            --primary-bg: #000000;
+            --card-bg: #1a1a1a;
+            --input-bg: #2a2a2a;
+            --primary-red: #dc3545;
+            --bright-red: #ff0000;
+            --text-white: #ffffff;
+            --border-red: #dc3545;
+        }
+
+        body {
+            background: var(--primary-bg);
+            color: var(--text-white);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-red);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.5);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #dc3545 0%, #8b0000 100%);
+            color: var(--text-white);
+            border-bottom: 2px solid var(--bright-red);
+            font-weight: bold;
+            padding: 15px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        textarea, input[type="text"] {
+            background: var(--input-bg) !important;
+            color: var(--text-white) !important;
+            border: 1.5px solid #444 !important;
+            border-radius: 8px;
+        }
+
+        textarea:focus, input:focus {
+            border-color: var(--primary-red) !important;
+            box-shadow: 0 0 8px rgba(220, 53, 69, 0.8) !important;
+        }
+
+        .form-label {
+            color: var(--text-white);
+            font-weight: 600;
+        }
+
+        .form-text {
+            color: #aaa;
+        }
+
+        code {
+            background: #333;
+            color: #ff6b6b;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff0000, #dc3545);
+            border: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.6);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #155724);
+            border: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.6);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #8b0000, #000000);
+            border: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 0, 0, 0.6);
+        }
+
+        .result-card .card-body {
+            background: rgba(40, 167, 69, 0.1);
+            border-left: 5px solid #28a745;
+        }
+        .result-card .card-body p {
+            color: #28a745;                 /* màu xanh lá cây */
+            font-weight: bold;              /* chữ đậm */
+            font-size: 1.3rem;              /* tăng cỡ chữ */
+            background: rgba(255,255,255,0.07); /* nền mờ nhẹ */
+            padding: 12px 24px;
+            border-radius: 8px;
+            border-left: 5px solid #ff0000; /* viền đỏ bên trái */
+            margin-top: 0;
+        }
+
+
+        img {
+            border-radius: 10px;
+            border: 2px solid var(--border-red);
+        }
+
+        /* Execution Steps Styling */
+        .execution-steps-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .step-item {
+            background: #0a0a0a;
+            border-left: 4px solid var(--primary-red);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .step-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .step-number {
+            background: var(--primary-red);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .step-action {
+            color: #ffc107;
+            font-weight: 600;
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        .step-details {
+            margin: 15px 0;
+        }
+
+        .detail-row {
+            margin: 8px 0;
+            padding: 8px;
+            background: #151515;
+            border-radius: 5px;
+        }
+
+        .detail-row strong {
+            color: #ff6b6b;
+        }
+
+        .highlight-node {
+            background: var(--primary-red);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .distance-table {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .dist-entry {
+            background: #222;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        .node-name {
+            color: #4fc3f7;
+            font-weight: bold;
+        }
+
+        .dist-value {
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+
+        .unvisited-list {
+            color: #9e9e9e;
+            font-family: monospace;
+        }
+
+        /* Pseudocode Section */
+        .pseudocode-section {
+            margin-top: 15px;
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .pseudocode-header {
+            color: #4fc3f7;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .pseudocode {
+            background: #000;
+            color: #00ff00;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            padding: 10px;
+            margin: 0;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .pseudocode .line {
+            display: block;
+            padding: 3px 8px;
+            margin: 1px 0;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .pseudocode .line.active {
+            background: rgba(220, 53, 69, 0.3);
+            border-left-color: #ff0000;
+            color: #fff;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(220, 53, 69, 0.8);
+            }
+        }
+
+        .pseudocode .line:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-red);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--bright-red);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .card-header h4 {
+                font-size: 1rem;
+            }
+            
+            .step-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .step-action {
+                margin-left: 0;
+                margin-top: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h1 class="display-4 fw-bold" style="color: #dc3545;">
+                    <i class="fas fa-route"></i> Ứng dụng Dijkstra
+                </h1>
+                <p class="lead text-light">
+                    Tìm đường đi ngắn nhất trong đồ thị có trọng số
+                </p>
+            </div>
+        </div>
+        
+        <!-- Main Content: Two Columns -->
+        <div class="row g-4">
+            <!-- Left Column: Input (40%) -->
+            <div class="col-12 col-lg-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="fas fa-keyboard"></i> Nhập dữ liệu</h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST">
+                            <!-- Edges Input -->
+                            <div class="mb-3">
+                                <label class="form-label">Danh sách cạnh:</label>
+                                <textarea name="edges" class="form-control" rows="10" 
+                                          placeholder="Ví dụ:&#10;A B 4&#10;A C 2&#10;B D 10">{{ edges_input }}</textarea>
+                                <div class="form-text">
+                                    Mỗi dòng: <code>đỉnh1 đỉnh2 trọng_số</code>
+                                </div>
+                            </div>
+                            
+                            <!-- Start and End Points -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Điểm bắt đầu:</label>
+                                    <input type="text" name="start" class="form-control" 
+                                           placeholder="A" value="{{ start }}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Điểm kết thúc:</label>
+                                    <input type="text" name="end" class="form-control" 
+                                           placeholder="F" value="{{ end }}" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" name="action" value="find_path" 
+                                        class="btn btn-primary btn-lg">
+                                    <i class="fas fa-search"></i> Tìm đường
+                                </button>
+                                <button type="submit" name="action" value="draw_graph" 
+                                        class="btn btn-success btn-lg">
+                                    <i class="fas fa-project-diagram"></i> Vẽ đồ thị
+                                </button>
+                                <button type="submit" name="action" value="clear" 
+                                        class="btn btn-danger btn-lg">
+                                    <i class="fas fa-eraser"></i> Xóa dữ liệu
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column: Results and Graph (60%) -->
+            <div class="col-12 col-lg-7">
+                <!-- Result Display -->
+                {% if result %}
+                <div class="card result-card">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="fas fa-check-circle"></i> Kết quả</h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="fs-5 mb-0">{{ result }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Graph Visualization -->
+                {% if img_data %}
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="fas fa-chart-network"></i> Đồ thị minh họa</h4>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="data:image/png;base64,{{ img_data }}" 
+                             alt="Graph Visualization" 
+                             class="img-fluid">
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Bottom Section: Execution Steps (Full Width) -->
+        {% if steps_data %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="fas fa-code"></i> Các bước thực thi thuật toán</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="execution-steps-container">
+                            {% for step in steps_data %}
+                            <div class="step-item">
+                                <!-- Step Header -->
+                                <div class="step-header">
+                                    <span class="step-number">Bước {{ step.step }}</span>
+                                    <span class="step-action">{{ step.action }}</span>
+                                </div>
+                                
+                                <!-- Step Details -->
+                                <div class="step-details">
+                                    <div class="detail-row">
+                                        <strong>Đỉnh hiện tại:</strong> 
+                                        <span class="highlight-node">{{ step.current_node }}</span>
+                                    </div>
+                                    
+                                    <div class="detail-row">
+                                        <strong>Bảng khoảng cách:</strong>
+                                        <div class="distance-table">
+                                            {% for node, dist in step.dist_table.items() %}
+                                            <span class="dist-entry">
+                                                <span class="node-name">{{ node }}</span>: 
+                                                <span class="dist-value">{{ dist }}</span>
+                                            </span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="detail-row">
+                                        <strong>Chưa thăm:</strong> 
+                                        <span class="unvisited-list">{{ step.unvisited|join(', ') }}</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Pseudocode Section -->
+                                <div class="pseudocode-section">
+                                    <div class="pseudocode-header">
+                                        📝 Mã giả đang thực thi (dòng {{ step.pseudocode_line }}):
+                                    </div>
+                                    <pre class="pseudocode"><code>{% set lines = [
+'1. function Dijkstra(Graph, source):',
+'2.     for each vertex v in Graph:',
+'3.         dist[v] ← INFINITY',
+'4.         prev[v] ← UNDEFINED',
+'5.     dist[source] ← 0',
+'6.     Q ← all vertices in Graph',
+'7.     ',
+'8.     while Q is not empty:',
+'9.         u ← vertex in Q with min dist[u]',
+'10.        remove u from Q',
+'11.        ',
+'12.        for each neighbor v of u:',
+'13.            alt ← dist[u] + weight(u, v)',
+'14.            if alt < dist[v]:',
+'15.                dist[v] ← alt',
+'16.                prev[v] ← u',
+'17.    ',
+'18.    return dist, prev'
+] %}{% for line in lines %}<span class="line {% if loop.index == step.pseudocode_line %}active{% endif %}">{{ line }}</span>
+{% endfor %}</code></pre>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
